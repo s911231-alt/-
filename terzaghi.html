@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Terzaghi 承載力計算</title>
+<style>
+body {
+    font-family: "Microsoft JhengHei", Arial, sans-serif;
+    margin: 30px;
+}
+input {
+    width: 120px;
+    margin-bottom: 8px;
+}
+button {
+    padding: 6px 12px;
+}
+.result {
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #f2f8ff;
+    border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Terzaghi 連續基礎極限承載力計算</h2>
+
+<p>
+計算公式：<br>
+<b>q<sub>u</sub> = c′N<sub>c</sub> + qN<sub>q</sub> + ½γBN<sub>γ</sub></b><br>
+其中：q = γ × D<sub>f</sub>
+</p>
+
+<hr>
+
+<h3>輸入土壤與基礎參數</h3>
+
+<label>土壤凝聚力 c′：</label><br>
+<input type="number" id="c" step="0.1"><br>
+
+<label>土壤單位重 γ：</label><br>
+<input type="number" id="gamma" step="0.1"><br>
+
+<label>基礎寬度 B：</label><br>
+<input type="number" id="B" step="0.1"><br>
+
+<label>基礎深度 Df：</label><br>
+<input type="number" id="Df" step="0.1"><br>
+
+<label>土壤摩擦角 ϕ′（度）：</label><br>
+<input type="number" id="phi" step="1"><br><br>
+
+<button onclick="calculate()">計算承載力</button>
+
+<div class="result" id="output"></div>
+
+<script>
+// Terzaghi 承載力係數查表（依ϕ′）
+const table = {
+  0:  {Nc:5.70,  Nq:1.00,  Ng:0.00},
+  5:  {Nc:7.34,  Nq:1.64,  Ng:0.14},
+  10: {Nc:9.61,  Nq:2.69,  Ng:0.56},
+  15: {Nc:12.86, Nq:4.45,  Ng:1.52},
+  20: {Nc:17.69, Nq:7.44,  Ng:3.64},
+  25: {Nc:25.13, Nq:12.72, Ng:8.34},
+  30: {Nc:37.16, Nq:22.46, Ng:19.13},
+  35: {Nc:57.75, Nq:41.44, Ng:45.41},
+  40: {Nc:95.66, Nq:81.27, Ng:115.31}
+};
+
+function calculate() {
+    const c = parseFloat(document.getElementById("c").value);
+    const gamma = parseFloat(document.getElementById("gamma").value);
+    const B = parseFloat(document.getElementById("B").value);
+    const Df = parseFloat(document.getElementById("Df").value);
+    const phi = parseInt(document.getElementById("phi").value);
+
+    if (!(phi in table)) {
+        document.getElementById("output").innerHTML =
+            "⚠ 請輸入查表範圍內的 ϕ′（0、5、10、15、20、25、30、35、40 度）";
+        return;
+    }
+
+    const Nc = table[phi].Nc;
+    const Nq = table[phi].Nq;
+    const Ng = table[phi].Ng;
+
+    const q = gamma * Df;
+    const qu = c * Nc + q * Nq + 0.5 * gamma * B * Ng;
+
+    document.getElementById("output").innerHTML =
+        `<b>承載力係數（由查表得）：</b><br>
+        Nc = ${Nc}，Nq = ${Nq}，Nγ = ${Ng}<br><br>
+        <b>極限承載力結果：</b><br>
+        q<sub>u</sub> = ${qu.toFixed(2)}（與輸入單位一致）`;
+}
+</script>
+
+</body>
+</html>
